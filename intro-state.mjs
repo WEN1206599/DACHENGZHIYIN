@@ -53,4 +53,3 @@ export function resetIntroState(state) {
   Object.assign(state, createIntroState());
   return state;
 }
-

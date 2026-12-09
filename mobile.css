@@ -2,6 +2,139 @@
   --design-size: min(94vw, calc(100dvh - 166px), 640px);
 }
 
+.app-screen {
+  filter: none;
+  transition:
+    opacity 360ms ease,
+    transform 420ms cubic-bezier(0.2, 0.72, 0.2, 1);
+}
+
+.gallery-card {
+  will-change: transform, opacity;
+  transition:
+    transform 500ms cubic-bezier(0.22, 0.72, 0.22, 1),
+    opacity 420ms ease;
+}
+
+.gallery-track.is-settling .gallery-card {
+  transition:
+    transform 280ms cubic-bezier(0.16, 0.76, 0.2, 1),
+    opacity 250ms ease;
+}
+
+.gallery-card img,
+.gallery-card.is-current img,
+.detail-art img {
+  filter: none;
+}
+
+.gallery-halo,
+.gallery-beam {
+  filter: none;
+}
+
+.gallery-grain,
+.detail-grain,
+.detail-watermark {
+  display: none;
+}
+
+.gallery-hint i {
+  animation: none;
+}
+
+.detail-screen {
+  clip-path: none;
+  transform: none;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms ease;
+}
+
+.ring-shard,
+.center-shard,
+.detail-particle {
+  will-change: transform, opacity;
+}
+
+.intro-stage.is-scattering .ring-shard {
+  animation-name: ring-shard-fly-compact;
+}
+
+.intro-stage.is-scattering .center-shard {
+  animation-name: center-shard-fly-compact;
+}
+
+.detail-particle-layer.is-running .detail-particle {
+  animation-name: detail-particle-scatter-compact;
+}
+
+.gallery-viewport {
+  perspective: none;
+}
+
+.gallery-track,
+.gallery-card {
+  transform-style: flat;
+}
+
+@keyframes ring-shard-fly-compact {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+
+  32% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform:
+      translate(var(--x), var(--y))
+      rotate(var(--r))
+      scale(var(--s));
+  }
+}
+
+@keyframes center-shard-fly-compact {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+
+  28% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform:
+      translate(var(--x), var(--y))
+      rotate(var(--r))
+      scale(var(--s));
+  }
+}
+
+@keyframes detail-particle-scatter-compact {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
+  }
+
+  22% {
+    opacity: 0.96;
+  }
+
+  to {
+    opacity: 0;
+    transform:
+      translate3d(var(--x), var(--y), 0)
+      rotate(var(--r))
+      scale(var(--s));
+  }
+}
+
 html,
 body,
 .launch-shell {
@@ -234,4 +367,3 @@ body,
     flex-direction: row;
   }
 }
-

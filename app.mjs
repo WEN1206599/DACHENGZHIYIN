@@ -17,6 +17,7 @@ import {
   moveGallery,
   resolveGallerySwipe,
 } from './gallery-state.mjs';
+import { getMotionProfile } from './motion-profile.mjs';
 
 const shell = document.querySelector('#launch-shell');
 const stage = document.querySelector('#intro-stage');
@@ -60,6 +61,12 @@ const gestureTitle = document.querySelector('#gesture-title');
 const gestureDetail = document.querySelector('#gesture-detail');
 const gestureMeter = document.querySelector('#gesture-meter-fill');
 const status = document.querySelector('#status');
+const compactMotionQuery = window.matchMedia('(max-width: 759px)');
+const motionProfile = getMotionProfile(compactMotionQuery.matches);
+
+if (!motionProfile.animatedFilterBlur) {
+  shell.classList.add('compact-motion');
+}
 
 const state = createIntroState();
 const galleryState = createGalleryState();
@@ -75,8 +82,14 @@ let galleryPointerActive = false;
 let galleryGesture = null;
 let galleryCommitTimer = 0;
 let galleryReleaseTimer = 0;
+let galleryRenderFrame = 0;
+let pendingGalleryProgress = 0;
+let pendingGalleryDirection = 0;
+let galleryLayoutKey = '';
 let detailOpenTimer = 0;
 let detailResetTimer = 0;
+let detailPrefetchTimer = 0;
+const prefetchedDetailSources = new Set();
 
 function clamp(value, minimum, maximum) {
   return Math.min(Math.max(value, minimum), maximum);
@@ -101,7 +114,7 @@ function pointOnCircle(angleDegrees, radiusPercent) {
 }
 
 function buildRingShards() {
-  const fragmentCount = 18;
+  const fragmentCount = motionProfile.ringShardCount;
   const sweep = 360 / fragmentCount;
   const random = seededRandom(903);
   const fragment = document.createDocumentFragment();
@@ -128,8 +141,14 @@ function buildRingShards() {
     shard.style.setProperty('--y', `${(Math.sin(radians) * distance).toFixed(2)}vmin`);
     shard.style.setProperty('--r', `${Math.round((random() - 0.35) * 180)}deg`);
     shard.style.setProperty('--s', (0.46 + random() * 0.48).toFixed(2));
-    shard.style.setProperty('--blur', `${(random() * 1.8).toFixed(2)}px`);
-    shard.style.setProperty('--duration', `${920 + random() * 340}ms`);
+    shard.style.setProperty(
+      '--blur',
+      `${motionProfile.animatedFilterBlur ? (random() * 1.8).toFixed(2) : 0}px`,
+    );
+    shard.style.setProperty(
+      '--duration',
+      `${motionProfile.animatedFilterBlur ? 920 + random() * 340 : 620 + random() * 180}ms`,
+    );
     shard.style.setProperty('--delay', `${Math.round(random() * 105)}ms`);
     fragment.append(shard);
   }
@@ -138,8 +157,8 @@ function buildRingShards() {
 }
 
 function buildCenterShards() {
-  const columns = 6;
-  const rows = 6;
+  const columns = motionProfile.centerColumns;
+  const rows = motionProfile.centerRows;
   const random = seededRandom(2310);
   const fragment = document.createDocumentFragment();
 
@@ -162,8 +181,14 @@ function buildCenterShards() {
       shard.style.setProperty('--y', `${((directionY / length) * distance - 5).toFixed(2)}vmin`);
       shard.style.setProperty('--r', `${Math.round((random() - 0.5) * 115)}deg`);
       shard.style.setProperty('--s', (0.7 + random() * 0.48).toFixed(2));
-      shard.style.setProperty('--blur', `${(random() * 1.6).toFixed(2)}px`);
-      shard.style.setProperty('--duration', `${980 + random() * 360}ms`);
+      shard.style.setProperty(
+        '--blur',
+        `${motionProfile.animatedFilterBlur ? (random() * 1.6).toFixed(2) : 0}px`,
+      );
+      shard.style.setProperty(
+        '--duration',
+        `${motionProfile.animatedFilterBlur ? 980 + random() * 360 : 660 + random() * 200}ms`,
+      );
       shard.style.setProperty('--delay', `${Math.round(random() * 135)}ms`);
       fragment.append(shard);
     }
@@ -194,9 +219,11 @@ function getGallerySlots() {
   return slots;
 }
 
-function getGalleryCardBox(aspect) {
-  const stageWidth = galleryViewport.clientWidth || window.innerWidth;
-  const stageHeight = galleryViewport.clientHeight || window.innerHeight;
+function getGalleryCardBox(
+  aspect,
+  stageWidth = galleryViewport.clientWidth || window.innerWidth,
+  stageHeight = galleryViewport.clientHeight || window.innerHeight,
+) {
   const compact = stageWidth < 700;
   let height = clamp(stageHeight * (compact ? 0.54 : 0.6), 220, 570);
   let width = height * aspect;
@@ -227,12 +254,21 @@ function getGalleryTransform(distance) {
     absoluteDistance <= 1
       ? 1 - absoluteDistance * 0.18
       : 0.82 - (absoluteDistance - 1) * 0.14;
-  let opacity =
-    absoluteDistance <= 0.55
-      ? 1
-      : absoluteDistance <= 1.65
-        ? 1 - (absoluteDistance - 0.55) * 0.52
-        : Math.max(0, 0.43 - (absoluteDistance - 1.65) * 0.34);
+  let opacity;
+
+  if (!motionProfile.animatedFilterBlur) {
+    opacity =
+      absoluteDistance <= 0.55
+        ? 1
+        : Math.max(0, 1 - (absoluteDistance - 0.55) / 1.1);
+  } else {
+    opacity =
+      absoluteDistance <= 0.55
+        ? 1
+        : absoluteDistance <= 1.65
+          ? 1 - (absoluteDistance - 0.55) * 0.52
+          : Math.max(0, 0.43 - (absoluteDistance - 1.65) * 0.34);
+  }
   const blur =
     absoluteDistance < 0.2 ? 0 : Math.min(5, 0.55 * absoluteDistance + 0.4);
 
@@ -243,22 +279,36 @@ function getGalleryTransform(distance) {
     scale,
     opacity,
     blur,
-    rotateY: -distance * 9,
+    rotateY: motionProfile.animatedFilterBlur ? -distance * 9 : 0,
     y: -Math.min(14, Math.max(0, absoluteDistance - 1) * 10),
   };
 }
 
 function renderGallery(progress = 0, direction = 0) {
   const slots = getGallerySlots();
+  const stageWidth = galleryViewport.clientWidth || window.innerWidth;
+  const stageHeight = galleryViewport.clientHeight || window.innerHeight;
+  const nextLayoutKey = `${stageWidth}:${stageHeight}`;
+  const layoutChanged = nextLayoutKey !== galleryLayoutKey;
+  galleryLayoutKey = nextLayoutKey;
 
   for (const [id, baseDistance] of slots) {
     const card = galleryCardMap.get(id);
     if (!card) continue;
 
     const aspect = Number(card.dataset.aspect);
-    const box = getGalleryCardBox(aspect);
+    const box = getGalleryCardBox(aspect, stageWidth, stageHeight);
     const distance = getGalleryDragDistance(baseDistance, direction, progress);
     const absoluteDistance = Math.abs(distance);
+    if (layoutChanged) {
+      card.style.width = `${box.width.toFixed(2)}px`;
+      card.style.height = `${box.height.toFixed(2)}px`;
+    }
+
+    const shouldBeVisible =
+      absoluteDistance < (motionProfile.animatedFilterBlur ? 2.7 : 1.65);
+    if (!shouldBeVisible && card.style.visibility === 'hidden') continue;
+
     const transform = getGalleryTransform(distance);
     let scale = transform.scale;
 
@@ -266,12 +316,14 @@ function renderGallery(progress = 0, direction = 0) {
       scale *= 1 - Math.min(absoluteDistance, 1) * 0.16;
     }
 
-    card.style.width = `${box.width.toFixed(2)}px`;
-    card.style.height = `${box.height.toFixed(2)}px`;
     card.style.opacity = transform.opacity.toFixed(3);
-    card.style.filter = `blur(${transform.blur.toFixed(2)}px)`;
+    const filterValue = motionProfile.animatedFilterBlur
+      ? `blur(${transform.blur.toFixed(2)}px)`
+      : '';
+    if (card.style.filter !== filterValue) card.style.filter = filterValue;
     card.style.zIndex = String(Math.round(100 - absoluteDistance * 20));
-    card.style.visibility = absoluteDistance < 2.7 ? 'visible' : 'hidden';
+    const visibility = shouldBeVisible ? 'visible' : 'hidden';
+    if (card.style.visibility !== visibility) card.style.visibility = visibility;
     card.style.transform = [
       'translate(-50%, -50%)',
       `translate3d(${(distance * box.slotStep).toFixed(2)}px, ${transform.y.toFixed(2)}px, 0)`,
@@ -282,6 +334,23 @@ function renderGallery(progress = 0, direction = 0) {
     card.classList.toggle('is-current', absoluteDistance < 0.24);
     card.setAttribute('aria-hidden', absoluteDistance < 0.6 ? 'false' : 'true');
   }
+}
+
+function scheduleGalleryRender(progress, direction) {
+  pendingGalleryProgress = progress;
+  pendingGalleryDirection = direction;
+
+  if (galleryRenderFrame) return;
+
+  galleryRenderFrame = requestAnimationFrame(() => {
+    galleryRenderFrame = 0;
+    renderGallery(pendingGalleryProgress, pendingGalleryDirection);
+  });
+}
+
+function cancelScheduledGalleryRender() {
+  cancelAnimationFrame(galleryRenderFrame);
+  galleryRenderFrame = 0;
 }
 
 function updateGalleryCaption() {
@@ -298,6 +367,27 @@ function updateGalleryCaption() {
     'aria-label',
     `${item.chapter}${item.title}。按住并左右拖动，切换海报与主视觉。`,
   );
+  scheduleVisibleDetailPrefetch();
+}
+
+function scheduleVisibleDetailPrefetch() {
+  clearTimeout(detailPrefetchTimer);
+  detailPrefetchTimer = window.setTimeout(prefetchVisibleDetailArtwork, 320);
+}
+
+function prefetchVisibleDetailArtwork() {
+  if (!shell.classList.contains('app-ready')) return;
+
+  const view = getGalleryView(galleryState);
+
+  for (const item of [view.left, view.center, view.right]) {
+    if (prefetchedDetailSources.has(item.detailSrc)) continue;
+    prefetchedDetailSources.add(item.detailSrc);
+    fetch(item.detailSrc, { cache: 'force-cache', priority: 'low' }).catch(() => {
+      prefetchedDetailSources.delete(item.detailSrc);
+    });
+  }
+
 }
 
 function clearDetailTimers() {
@@ -308,9 +398,21 @@ function clearDetailTimers() {
 }
 
 function buildDetailParticles(item, card) {
+  if (!motionProfile.animatedFilterBlur) {
+    detailParticles.hidden = true;
+    detailParticles.replaceChildren();
+    return;
+  }
+
   const rect = card.getBoundingClientRect();
-  const columns = item.aspect > 1 ? 14 : 10;
-  const rows = item.aspect > 1 ? 7 : 10;
+  const columns =
+    item.aspect > 1
+      ? motionProfile.landscapeParticleColumns
+      : motionProfile.portraitParticleColumns;
+  const rows =
+    item.aspect > 1
+      ? motionProfile.landscapeParticleRows
+      : motionProfile.portraitParticleRows;
   const random = seededRandom(
     GALLERY_ORDER.indexOf(item.id) * 997 + 1409,
   );
@@ -350,7 +452,10 @@ function buildDetailParticles(item, card) {
       particle.style.setProperty('--y', `${driftY.toFixed(2)}vmin`);
       particle.style.setProperty('--r', `${Math.round((random() - 0.5) * 210)}deg`);
       particle.style.setProperty('--s', (0.2 + random() * 0.65).toFixed(2));
-      particle.style.setProperty('--blur', `${(random() * 3.6).toFixed(2)}px`);
+      particle.style.setProperty(
+        '--blur',
+        `${motionProfile.animatedFilterBlur ? (random() * 3.6).toFixed(2) : 0}px`,
+      );
       particle.style.setProperty('--duration', `${900 + Math.round(random() * 100)}ms`);
       fragment.append(particle);
     }
@@ -427,6 +532,32 @@ function renderDetailReadingContent(item) {
   detailEchoQuestion.textContent = item.echo.question;
 }
 
+function renderDetailContent(item, card) {
+  const imageAlt = card.querySelector('img').alt;
+
+  detailScreen.dataset.detailId = item.id;
+  detailScreen.dataset.format = item.detailAspect > 1 ? 'landscape' : 'portrait';
+  detailScreen.dataset.prepared = 'true';
+  detailImage.decoding = 'async';
+  detailImage.src = item.detailSrc;
+  detailImage.alt =
+    item.id === 'main-kv' ? imageAlt : `${item.chapter}插画：${item.title}`;
+  detailNumber.textContent = item.number;
+  detailChapter.textContent = item.chapter;
+  detailTitle.textContent = item.title;
+  detailCopy.textContent = item.detail;
+  renderDetailReadingContent(item);
+  detailScroll.scrollTop = 0;
+  if (motionProfile.animatedFilterBlur) {
+    detailScreen.style.setProperty('--detail-watermark', `url("${item.detailSrc}")`);
+  }
+  detailOrder.textContent =
+    item.id === 'main-kv'
+      ? 'MAIN / 07'
+      : `${item.number} / 07`;
+  detailStatus.textContent = `${item.chapter}，${item.title}。`;
+}
+
 function openGalleryDetail() {
   if (
     detailScreen.dataset.phase !== 'closed' ||
@@ -437,26 +568,15 @@ function openGalleryDetail() {
 
   const item = getGalleryView(galleryState).center;
   const card = galleryCardMap.get(item.id);
-  const imageAlt = card.querySelector('img').alt;
 
   clearDetailTimers();
+  if (
+    detailScreen.dataset.prepared !== 'true' ||
+    detailScreen.dataset.detailId !== item.id
+  ) {
+    renderDetailContent(item, card);
+  }
   detailScreen.dataset.phase = 'scattering';
-  detailScreen.dataset.detailId = item.id;
-  detailScreen.dataset.format = item.detailAspect > 1 ? 'landscape' : 'portrait';
-  detailImage.src = item.detailSrc;
-  detailImage.alt =
-    item.id === 'main-kv' ? imageAlt : `${item.chapter}插画：${item.title}`;
-  detailNumber.textContent = item.number;
-  detailChapter.textContent = item.chapter;
-  detailTitle.textContent = item.title;
-  detailCopy.textContent = item.detail;
-  renderDetailReadingContent(item);
-  detailScroll.scrollTop = 0;
-  detailScreen.style.setProperty('--detail-watermark', `url("${item.detailSrc}")`);
-  detailOrder.textContent =
-    item.id === 'main-kv'
-      ? 'MAIN / 07'
-      : `${item.number} / 07`;
   detailStatus.textContent = `${item.chapter}，${item.title}，详情正在展开。`;
   shell.classList.add('detail-scattering');
   buildDetailParticles(item, card);
@@ -472,7 +592,7 @@ function openGalleryDetail() {
     detailParticles.classList.remove('is-running');
     detailStatus.textContent = `${item.chapter}，${item.title}。`;
     detailBack.focus({ preventScroll: true });
-  }, 1000);
+  }, motionProfile.animatedFilterBlur ? 1000 : 40);
 }
 
 function closeGalleryDetail({ restoreFocus = true } = {}) {
@@ -500,6 +620,8 @@ function clearGalleryTimers() {
 }
 
 function finishGalleryMotion(step) {
+  cancelScheduledGalleryRender();
+
   if (step) {
     moveGallery(galleryState, step);
     updateGalleryCaption();
@@ -520,9 +642,13 @@ function animateGalleryStep(step) {
   }
 
   clearGalleryTimers();
+  cancelScheduledGalleryRender();
   galleryTrack.classList.add('is-settling');
   renderGallery(1, step);
-  galleryCommitTimer = window.setTimeout(() => finishGalleryMotion(step), 470);
+  galleryCommitTimer = window.setTimeout(
+    () => finishGalleryMotion(step),
+    motionProfile.animatedFilterBlur ? 470 : 280,
+  );
 }
 
 function startGalleryDrag(event) {
@@ -530,6 +656,7 @@ function startGalleryDrag(event) {
   if (event.button > 0) return;
 
   clearGalleryTimers();
+  cancelScheduledGalleryRender();
   galleryPointerActive = true;
   galleryTrack.classList.remove('is-settling');
   galleryTrack.classList.add('is-dragging');
@@ -566,7 +693,7 @@ function moveGalleryDrag(event) {
   const travel = stageWidth * (stageWidth < 700 ? 0.5 : 0.42);
   galleryGesture.direction = deltaX < 0 ? 1 : -1;
   galleryGesture.progress = clamp(Math.abs(deltaX) / travel, 0, 1);
-  renderGallery(galleryGesture.progress, galleryGesture.direction);
+  scheduleGalleryRender(galleryGesture.progress, galleryGesture.direction);
 }
 
 function endGalleryDrag(event, cancelled = false) {
@@ -587,6 +714,7 @@ function endGalleryDrag(event, cancelled = false) {
   galleryViewport.releasePointerCapture?.(event.pointerId);
   galleryTrack.classList.remove('is-dragging');
   clearGalleryTimers();
+  cancelScheduledGalleryRender();
 
   if (isTap) {
     galleryGesture = null;
@@ -599,12 +727,15 @@ function endGalleryDrag(event, cancelled = false) {
 
   if (step) {
     renderGallery(1, direction);
-    galleryCommitTimer = window.setTimeout(() => finishGalleryMotion(step), 470);
+    galleryCommitTimer = window.setTimeout(
+      () => finishGalleryMotion(step),
+      motionProfile.animatedFilterBlur ? 470 : 280,
+    );
   } else {
     renderGallery();
     galleryReleaseTimer = window.setTimeout(() => {
       galleryTrack.classList.remove('is-settling');
-    }, 470);
+    }, motionProfile.animatedFilterBlur ? 470 : 280);
   }
 
   galleryGesture = null;
@@ -613,6 +744,7 @@ function endGalleryDrag(event, cancelled = false) {
 function resetGallery() {
   closeGalleryDetail({ restoreFocus: false });
   clearGalleryTimers();
+  cancelScheduledGalleryRender();
   galleryPointerActive = false;
   galleryGesture = null;
   Object.assign(galleryState, createGalleryState());
@@ -736,7 +868,10 @@ function beginScatter() {
   ringShards.style.setProperty('--ring-angle', `${state.ringRotation}deg`);
   status.textContent = '开场画面正在散开，即将进入程序。';
 
-  revealTimer = window.setTimeout(revealApp, 1080);
+  revealTimer = window.setTimeout(
+    revealApp,
+    motionProfile.animatedFilterBlur ? 1080 : 760,
+  );
 }
 
 function revealApp() {
@@ -745,6 +880,7 @@ function revealApp() {
   appScreen.setAttribute('aria-hidden', 'false');
   status.textContent = '已进入大城知音。';
   requestAnimationFrame(() => renderGallery());
+  scheduleVisibleDetailPrefetch();
   window.dispatchEvent(new CustomEvent('city-intro-complete'));
 }
 
@@ -842,4 +978,3 @@ window.addEventListener('pagehide', () => {
 });
 
 export { SPIN_DURATION_MS };
-

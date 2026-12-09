@@ -433,4 +433,3 @@ export function getGalleryDragDistance(baseDistance, direction, progress) {
 export function isGalleryTap(distance) {
   return Math.abs(distance) <= TAP_DISTANCE_PX;
 }
-
