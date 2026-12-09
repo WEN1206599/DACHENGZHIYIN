@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#030405" />
+    <title>大城知音 · 开场</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='50%25' fill='%23030405'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23d5c06d'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23eef3ef'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="launch-shell" id="launch-shell">
+      <section
+        class="intro-stage"
+        id="intro-stage"
+        data-phase="idle"
+        tabindex="0"
+        role="application"
+        aria-label="大城知音开场。按住屏幕并滑动，开启体验。"
+      >
+        <div class="design" id="design" aria-label="大城知音主视觉">
+          <div class="shard-field ring-shards" id="ring-shards" aria-hidden="true"></div>
+          <div class="shard-field center-shards" id="center-shards" aria-hidden="true"></div>
+
+          <img
+            class="design-layer center-layer"
+            src="./intro-center.webp"
+            alt="大城知音：让武汉文脉不止被看见，更被听、见、被感知"
+            draggable="false"
+          />
+          <img
+            class="design-layer ring-layer"
+            id="ring-layer"
+            src="./intro-ring.webp"
+            alt=""
+            draggable="false"
+          />
+
+          <span class="scatter-flash" aria-hidden="true"></span>
+        </div>
+
+        <div class="gesture-caption" id="gesture-caption">
+          <span class="gesture-glyph" aria-hidden="true">
+            <i></i>
+          </span>
+          <span class="gesture-copy">
+            <strong id="gesture-title">按住并滑动</strong>
+            <small id="gesture-detail">顺时针转动外环，开启知音</small>
+          </span>
+          <span class="gesture-meter" aria-hidden="true">
+            <i id="gesture-meter-fill"></i>
+          </span>
+        </div>
+
+        <p class="sr-only" id="status" aria-live="polite">
+          按住屏幕并滑动，转动外环以进入大城知音。
+        </p>
+      </section>
+
+      <section class="app-screen" id="app-screen" aria-hidden="true" aria-label="大城知音程序首页">
+        <div class="gallery-screen" id="gallery-screen">
+          <div class="gallery-atmosphere" aria-hidden="true">
+            <span class="gallery-halo"></span>
+            <span class="gallery-beam gallery-beam-left"></span>
+            <span class="gallery-beam gallery-beam-right"></span>
+            <span class="gallery-grain"></span>
+          </div>
+
+          <header class="gallery-header">
+            <div class="gallery-brand">
+              <p>CITY &amp; SOULMATE · WUHAN</p>
+              <span>大城知音 · 2026</span>
+            </div>
+            <button class="replay" id="replay" type="button">重新体验</button>
+          </header>
+
+          <div
+            class="gallery-viewport"
+            id="gallery-viewport"
+            tabindex="0"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="大城知音主视觉与六幕海报。横向拖动切换。"
+          >
+            <div class="gallery-track" id="gallery-track" aria-live="off">
+              <article class="gallery-card" data-gallery-id="main-kv" data-aspect="1.4143">
+                <img
+                  src="./gallery-main-kv.webp"
+                  alt="大城知音主视觉：群像赴弦歌，江城共知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.1" data-aspect="0.707">
+                <img
+                  src="./gallery-1.1.webp"
+                  alt="第一幕海报：高山流水遇知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.2" data-aspect="0.707">
+                <img
+                  src="./gallery-1.2.webp"
+                  alt="第二幕海报：英雄结义荟知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.3" data-aspect="0.707">
+                <img
+                  src="./gallery-1.3.webp"
+                  alt="第三幕海报：诗词寄情颂知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.4" data-aspect="0.707">
+                <img
+                  src="./gallery-1.4.webp"
+                  alt="第四幕海报：首义之城忆知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.5" data-aspect="0.707">
+                <img
+                  src="./gallery-1.5.webp"
+                  alt="第五幕海报：星火燎原聚知音"
+                  draggable="false"
+                />
+              </article>
+              <article class="gallery-card" data-gallery-id="poster-1.6" data-aspect="0.707">
+                <img
+                  src="./gallery-1.6.webp"
+                  alt="第六幕海报：江城山水邀知音"
+                  draggable="false"
+                />
+              </article>
+            </div>
+
+            <div class="gallery-vignette" aria-hidden="true"></div>
+          </div>
+
+          <div class="gallery-caption">
+            <span class="gallery-arc" aria-hidden="true"></span>
+            <p class="gallery-count" id="gallery-count">00 / 07</p>
+            <h1 id="gallery-title">群像赴弦歌</h1>
+            <p class="gallery-copy" id="gallery-copy">Across eras, the city resonates as one.</p>
+            <p class="gallery-hint" id="gallery-hint">
+              <span>按住向左滑动</span>
+              <i aria-hidden="true">←</i>
+            </p>
+          </div>
+
+          <footer class="gallery-footer">
+            <span>历史文脉 × 城市声音 × 知音故事</span>
+            <span id="gallery-order">01 / 07</span>
+          </footer>
+
+          <a
+            id="ticket-entry"
+            class="ticket-entry"
+            href="https://detail.damai.cn/item.htm?spm=a2oeg.home.searchtxt.ditem_0.591b23e1I693Lo&amp;id=1067637355498"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="前往大麦购买《大城知音》演出票，将在新窗口打开"
+          >
+            <span class="ticket-entry-label">
+              <small>DAMAI</small>
+              <strong>大麦购票</strong>
+            </span>
+            <i aria-hidden="true">↗</i>
+          </a>
+
+          <p class="sr-only" id="gallery-status" aria-live="polite"></p>
+        </div>
+
+        <div class="detail-particle-layer" id="detail-particles" aria-hidden="true"></div>
+
+        <section
+          class="detail-screen"
+          id="detail-screen"
+          data-phase="closed"
+          data-detail-id=""
+          aria-hidden="true"
+          aria-labelledby="detail-title"
+        >
+          <div class="detail-atmosphere" aria-hidden="true">
+            <span class="detail-watermark"></span>
+            <span class="detail-grain"></span>
+          </div>
+
+          <header class="detail-header">
+            <button class="detail-back" id="detail-back" type="button">
+              <span aria-hidden="true">←</span>
+              返回画廊
+            </button>
+            <span class="detail-order" id="detail-order">MAIN / 07</span>
+          </header>
+
+          <div class="detail-scroll" id="detail-scroll" tabindex="0">
+            <div class="detail-content">
+              <section
+                class="detail-part detail-artwork"
+                data-detail-part="artwork"
+                aria-labelledby="detail-title"
+              >
+                <figure class="detail-art">
+                  <img
+                    id="detail-image"
+                    src="./gallery-main-kv.webp"
+                    alt="大城知音主视觉：群像赴弦歌，江城共知音"
+                    draggable="false"
+                  />
+                </figure>
+
+                <div class="detail-info">
+                  <p class="detail-eyebrow">
+                    <span>CHAPTER</span>
+                    <b id="detail-number">00</b>
+                  </p>
+                  <p class="detail-chapter" id="detail-chapter">主视觉</p>
+                  <h1 id="detail-title">群像赴弦歌</h1>
+                  <p class="detail-lede" id="detail-copy">
+                    Across eras, the city resonates as one.
+                  </p>
+                  <span class="detail-rule" aria-hidden="true"><i></i></span>
+                </div>
+              </section>
+
+              <section
+                class="detail-part detail-story"
+                data-detail-part="story"
+                aria-labelledby="detail-story-heading"
+              >
+                <header class="detail-section-heading">
+                  <span>故事</span>
+                  <h2 id="detail-story-heading">本幕故事</h2>
+                </header>
+                <div class="detail-story-copy" id="detail-story"></div>
+              </section>
+
+              <section
+                class="detail-part detail-characters"
+                data-detail-part="characters"
+                aria-labelledby="detail-characters-heading"
+              >
+                <header class="detail-section-heading">
+                  <span>人物</span>
+                  <h2 id="detail-characters-heading">人物志</h2>
+                </header>
+                <div
+                  class="detail-character-grid"
+                  id="detail-characters"
+                  role="list"
+                ></div>
+              </section>
+
+              <section
+                class="detail-part detail-stage"
+                data-detail-part="stage"
+                aria-labelledby="detail-stage-heading"
+              >
+                <header class="detail-section-heading">
+                  <span>舞台</span>
+                  <h2 id="detail-stage-heading">舞台看点</h2>
+                </header>
+                <div
+                  class="detail-stage-grid"
+                  id="detail-stage"
+                  role="list"
+                ></div>
+              </section>
+
+              <section
+                class="detail-part detail-culture"
+                id="detail-culture"
+                data-detail-part="culture"
+                aria-labelledby="detail-culture-heading"
+              >
+                <header class="detail-section-heading">
+                  <span>文脉</span>
+                  <h2 id="detail-culture-heading">江城文脉</h2>
+                </header>
+                <div class="detail-culture-card">
+                  <p class="detail-culture-place" id="detail-culture-place"></p>
+                  <p class="detail-culture-copy" id="detail-culture-copy"></p>
+                  <p class="detail-culture-note" id="detail-culture-note"></p>
+                </div>
+              </section>
+
+              <section
+                class="detail-part detail-echo"
+                id="detail-echo"
+                data-detail-part="echo"
+                aria-labelledby="detail-echo-heading"
+              >
+                <header class="detail-section-heading">
+                  <span>回响</span>
+                  <h2 id="detail-echo-heading">知音回响</h2>
+                </header>
+                <div class="detail-echo-card">
+                  <blockquote id="detail-echo-quote"></blockquote>
+                  <p class="detail-echo-copy" id="detail-echo-copy"></p>
+                  <p class="detail-echo-question" id="detail-echo-question"></p>
+                </div>
+              </section>
+
+              <footer class="detail-footer">
+                <span>CITY &amp; SOULMATE · WUHAN · 2026</span>
+                <span>上下滑动阅读</span>
+              </footer>
+            </div>
+          </div>
+
+          <p class="sr-only" id="detail-status" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <noscript>
+        <p class="noscript">请开启 JavaScript 以使用滑入效果。</p>
+      </noscript>
+    </main>
+
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
+

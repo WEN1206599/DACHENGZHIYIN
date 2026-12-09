@@ -1,0 +1,237 @@
+:root {
+  --design-size: min(94vw, calc(100dvh - 166px), 640px);
+}
+
+html,
+body,
+.launch-shell {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.intro-stage {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.design {
+  width: var(--design-size);
+  margin-top: -2dvh;
+}
+
+.gesture-caption {
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 16px));
+  width: min(88vw, 350px);
+}
+
+.gallery-header {
+  top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  right: max(20px, calc(env(safe-area-inset-right) + 16px));
+  left: max(20px, calc(env(safe-area-inset-left) + 16px));
+}
+
+.gallery-brand p {
+  font-size: 8px;
+}
+
+.gallery-brand span {
+  margin-top: 5px;
+  font-size: 7px;
+}
+
+.replay {
+  min-width: 68px;
+  min-height: 32px;
+  padding: 7px 0;
+  text-align: right;
+}
+
+.gallery-card {
+  top: 43%;
+}
+
+.gallery-caption {
+  right: max(22px, calc(env(safe-area-inset-right) + 18px));
+  bottom: max(58px, calc(env(safe-area-inset-bottom) + 48px));
+  left: max(22px, calc(env(safe-area-inset-left) + 18px));
+}
+
+.gallery-caption h1 {
+  margin-top: 8px;
+  font-size: clamp(24px, 7.4vw, 32px);
+}
+
+.gallery-copy {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.gallery-hint {
+  margin-top: 12px;
+}
+
+.gallery-footer {
+  right: max(22px, calc(env(safe-area-inset-right) + 18px));
+  bottom: max(15px, calc(env(safe-area-inset-bottom) + 10px));
+  left: max(22px, calc(env(safe-area-inset-left) + 18px));
+}
+
+.ticket-entry {
+  right: max(20px, calc(env(safe-area-inset-right) + 16px));
+  bottom: max(48px, calc(env(safe-area-inset-bottom) + 38px));
+}
+
+.detail-header {
+  top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  right: max(20px, calc(env(safe-area-inset-right) + 16px));
+  left: max(20px, calc(env(safe-area-inset-left) + 16px));
+}
+
+.detail-back {
+  min-height: 36px;
+  padding: 8px 0;
+}
+
+.detail-scroll {
+  scroll-padding-top: max(72px, calc(env(safe-area-inset-top) + 60px));
+}
+
+.detail-content {
+  padding-right: max(18px, calc(env(safe-area-inset-right) + 14px));
+  padding-bottom: max(34px, calc(env(safe-area-inset-bottom) + 26px));
+  padding-left: max(18px, calc(env(safe-area-inset-left) + 14px));
+}
+
+.detail-artwork {
+  padding-top: max(66px, calc(env(safe-area-inset-top) + 54px));
+}
+
+.detail-art {
+  margin-right: -2px;
+  margin-left: -2px;
+}
+
+.detail-info {
+  width: 100%;
+  padding-top: 25px;
+}
+
+.detail-info h1 {
+  font-size: clamp(29px, 9vw, 42px);
+}
+
+.detail-lede {
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.detail-story,
+.detail-characters,
+.detail-stage,
+.detail-culture,
+.detail-echo {
+  display: block;
+  padding-top: 48px;
+  margin-top: 58px;
+}
+
+.detail-section-heading {
+  margin-bottom: 24px;
+}
+
+.detail-section-heading h2 {
+  font-size: clamp(27px, 8vw, 36px);
+}
+
+.detail-story-copy {
+  font-size: clamp(15px, 4.2vw, 17px);
+  line-height: 1.95;
+}
+
+.detail-character-grid,
+.detail-stage-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 13px;
+}
+
+.detail-character-card {
+  min-height: 0;
+  padding: 22px 20px 24px;
+}
+
+.detail-character-card h3 {
+  font-size: clamp(23px, 6.5vw, 29px);
+}
+
+.detail-character-bio {
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.detail-stage-card,
+.detail-culture-card,
+.detail-echo-card {
+  min-height: 0;
+}
+
+.detail-stage-card {
+  padding: 23px 20px 24px;
+}
+
+.detail-stage-card h3 {
+  font-size: clamp(23px, 6.5vw, 29px);
+}
+
+.detail-stage-copy {
+  font-size: 13px;
+  line-height: 1.85;
+}
+
+.detail-culture-card {
+  padding: 30px 22px 32px;
+}
+
+.detail-culture-place {
+  font-size: clamp(29px, 8vw, 42px);
+}
+
+.detail-culture-copy {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.detail-echo-card {
+  padding: 40px 22px 42px;
+}
+
+.detail-echo-card blockquote {
+  font-size: clamp(27px, 8vw, 38px);
+}
+
+.detail-footer {
+  flex-direction: column;
+  padding-top: 64px;
+}
+
+@media (min-width: 760px) {
+  .detail-story,
+  .detail-characters,
+  .detail-stage,
+  .detail-culture,
+  .detail-echo {
+    display: grid;
+    grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+    gap: 42px;
+  }
+
+  .detail-character-grid,
+  .detail-stage-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .detail-footer {
+    flex-direction: row;
+  }
+}
+
