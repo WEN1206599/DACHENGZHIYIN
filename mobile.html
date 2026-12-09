@@ -11,6 +11,9 @@
     />
     <link rel="stylesheet" href="./styles.css" />
     <link rel="stylesheet" href="./mobile.css" />
+    <link rel="preload" as="image" href="./intro-center.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./intro-ring.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="./gallery-main-kv.webp" fetchpriority="high" />
   </head>
   <body>
     <main class="launch-shell" id="launch-shell">
@@ -31,6 +34,8 @@
             src="./intro-center.webp"
             alt="大城知音：让武汉文脉不止被看见，更被听、见、被感知"
             draggable="false"
+            decoding="async"
+            fetchpriority="high"
           />
           <img
             class="design-layer ring-layer"
@@ -38,6 +43,8 @@
             src="./intro-ring.webp"
             alt=""
             draggable="false"
+            decoding="async"
+            fetchpriority="high"
           />
 
           <span class="scatter-flash" aria-hidden="true"></span>
@@ -92,6 +99,8 @@
                   src="./gallery-main-kv.webp"
                   alt="大城知音主视觉：群像赴弦歌，江城共知音"
                   draggable="false"
+                  decoding="async"
+                  fetchpriority="high"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.1" data-aspect="0.707">
@@ -99,6 +108,8 @@
                   src="./gallery-1.1.webp"
                   alt="第一幕海报：高山流水遇知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.2" data-aspect="0.707">
@@ -106,6 +117,8 @@
                   src="./gallery-1.2.webp"
                   alt="第二幕海报：英雄结义荟知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.3" data-aspect="0.707">
@@ -113,6 +126,8 @@
                   src="./gallery-1.3.webp"
                   alt="第三幕海报：诗词寄情颂知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.4" data-aspect="0.707">
@@ -120,6 +135,8 @@
                   src="./gallery-1.4.webp"
                   alt="第四幕海报：首义之城忆知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.5" data-aspect="0.707">
@@ -127,6 +144,8 @@
                   src="./gallery-1.5.webp"
                   alt="第五幕海报：星火燎原聚知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
               <article class="gallery-card" data-gallery-id="poster-1.6" data-aspect="0.707">
@@ -134,6 +153,8 @@
                   src="./gallery-1.6.webp"
                   alt="第六幕海报：江城山水邀知音"
                   draggable="false"
+                  loading="lazy"
+                  decoding="async"
                 />
               </article>
             </div>
@@ -211,6 +232,7 @@
                     src="./gallery-main-kv.webp"
                     alt="大城知音主视觉：群像赴弦歌，江城共知音"
                     draggable="false"
+                    decoding="async"
                   />
                 </figure>
 
@@ -325,3 +347,4 @@
     <script type="module" src="./app.mjs"></script>
   </body>
 </html>
+

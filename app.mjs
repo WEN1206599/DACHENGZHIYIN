@@ -73,6 +73,19 @@ const galleryState = createGalleryState();
 const galleryCardMap = new Map(
   galleryCards.map((card) => [card.dataset.galleryId, card]),
 );
+
+for (const card of galleryCards) {
+  const image = card.querySelector('img');
+  const markLoaded = () => card.classList.add('is-loaded');
+  const markFailed = () => card.classList.add('is-error');
+
+  image.addEventListener('load', markLoaded, { once: true });
+  image.addEventListener('error', markFailed, { once: true });
+  if (image.complete) {
+    if (image.naturalWidth) markLoaded();
+    else markFailed();
+  }
+}
 let pointerActive = false;
 let lastPointerX = 0;
 let lastPointerY = 0;
@@ -978,3 +991,4 @@ window.addEventListener('pagehide', () => {
 });
 
 export { SPIN_DURATION_MS };
+
